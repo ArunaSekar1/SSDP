@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SSDP</title>
+<link rel="icon" type="image/png" href="images/logo.png">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://unpkg.com/swiper@9/swiper-bundle.min.css"/>
+<script src="https://unpkg.com/gsap@3.12.2/dist/gsap.min.js"></script>
+<script src="https://unpkg.com/gsap@3.12.2/dist/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/swiper@9/swiper-bundle.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--terracotta:#FD8800;--gold:#C49A45;--cream:#FAF6F0;--dark:#131110;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-family:'M PLUS Rounded 1c',sans-serif;font-weight:700;}
+body{background:var(--cream);color:#1c1816;overflow-x:hidden;transition:background .4s,color .4s;}
+body.dark{background:var(--dark);color:#e5ddd5;}
+.serif{font-family:'M PLUS Rounded 1c',serif;font-weight:900;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#f0ebe3;}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+body.dark ::-webkit-scrollbar-track{background:#1a1613;}
+#c-dot,#c-ring{position:fixed;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);border-radius:50%;}
+#c-dot{width:8px;height:8px;background:var(--terracotta);}
+#c-ring{width:40px;height:40px;border:1.5px solid rgba(166,75,42,.25);}
+#navbar{position:fixed;top:20px;left:0;width:100%;z-index:60;padding:0 1.5rem;}
+.nav-inner{max-width:1280px;margin:0 auto;background:rgba(255,255,255,.85);backdrop-filter:blur(16px);border:1px solid rgba(16,12,8,.07);border-radius:18px;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 12px 40px rgba(40,30,20,.04);}
+body.dark .nav-inner{background:rgba(19,17,16,.82);border-color:rgba(255,255,255,.06);}
+.nav-logo{font-family:'M PLUS Rounded 1c',serif;font-size:1.4rem;color:var(--terracotta);font-weight:900;text-decoration:none;}
+body.dark .nav-logo{color:var(--gold);}
+.nav-links{display:none;}
+@media(min-width:1024px){.nav-links{display:flex;gap:4px;align-items:center;}}
+.nav-links a{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#6b5f57;padding:8px 14px;border-radius:10px;text-decoration:none;transition:all .2s;}
+.nav-links a:hover{color:#1c1816;background:rgba(0,0,0,.04);}
+body.dark .nav-links a{color:#9a8f87;}
+body.dark .nav-links a:hover{color:#fff;background:rgba(255,255,255,.07);}
+.nav-cta{display:flex;gap:12px;align-items:center;}
+.btn-primary{background:#1c1816;color:#fff;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:10px 20px;border-radius:12px;text-decoration:none;transition:all .3s;}
+.btn-primary:hover{background:var(--terracotta);}
+body.dark .btn-primary{background:#fff;color:#000;}
+body.dark .btn-primary:hover{background:var(--terracotta);color:#fff;}
+#theme-btn{background:rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.08);border-radius:10px;padding:8px 10px;cursor:pointer;transition:all .2s;font-size:.9rem;color:inherit;}
+body.dark #theme-btn{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#fff;}
+.mob-menu-btn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:rgba(0,0,0,.05);border:none;cursor:pointer;font-size:1.2rem;color:inherit;}
+body.dark .mob-menu-btn{background:rgba(255,255,255,.07);color:#fff;}
+@media(min-width:1024px){.mob-menu-btn{display:none;}}
+.mob-nav{display:none;position:fixed;top:90px;left:1rem;right:1rem;z-index:55;background:#fff;border-radius:18px;border:1px solid rgba(0,0,0,.08);box-shadow:0 20px 60px rgba(0,0,0,.15);padding:1.5rem;}
+body.dark .mob-nav{background:#1a1613;border-color:rgba(255,255,255,.08);}
+.mob-nav.open{display:block;}
+.mob-nav a{display:block;padding:12px 16px;font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b5f57;border-radius:10px;text-decoration:none;transition:all .2s;}
+body.dark .mob-nav a{color:#9a8f87;}
+.mob-nav a:hover{background:var(--cream);color:#1c1816;}
+body.dark .mob-nav a:hover{background:rgba(255,255,255,.05);color:#fff;}
+
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:120px;padding-bottom:4rem;}
+#hero-canvas{position:absolute;inset:0;z-index:0;}
+.hero-inner{max-width:1280px;margin:0 auto;padding:0 1.5rem;width:100%;display:grid;grid-template-columns:1fr;gap:3rem;align-items:center;position:relative;z-index:5;}
+@media(min-width:1024px){.hero-inner{grid-template-columns:1fr 1fr;}}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(196,154,69,.12);border:1px solid rgba(196,154,69,.3);border-radius:999px;padding:6px 14px;margin-bottom:1.5rem;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.6;transform:scale(1.4);}}
+.pulse-dot{width:6px;height:6px;background:var(--terracotta);border-radius:50%;animation:pulse 2s infinite;}
+.hero-eyebrow span{font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#5c4f47;}
+body.dark .hero-eyebrow span{color:var(--gold);}
+.hero-h1{font-family:'M PLUS Rounded 1c',serif;font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:900;line-height:1.08;color:#1c1816;margin-bottom:1.5rem;}
+body.dark .hero-h1{color:#fff;}
+.hero-h1 .accent{color:var(--terracotta);}
+.hero-sub{font-size:1rem;line-height:1.75;color:#6b5f57;max-width:500px;margin-bottom:2rem;}
+body.dark .hero-sub{color:#a8998e;}
+.hero-btns{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:2.5rem;}
+.btn-sponsor{background:var(--terracotta);color:#fff;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:14px 28px;border-radius:14px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .3s;box-shadow:0 8px 24px rgba(166,75,42,.3);}
+.btn-sponsor:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(166,75,42,.4);}
+.btn-apply{background:transparent;color:#1c1816;border:2px solid rgba(0,0,0,.15);font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:12px 28px;border-radius:14px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .3s;}
+.btn-apply:hover{border-color:var(--terracotta);color:var(--terracotta);}
+body.dark .btn-apply{color:#e5ddd5;border-color:rgba(255,255,255,.2);}
+body.dark .btn-apply:hover{border-color:var(--gold);color:var(--gold);}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;border-top:1px solid rgba(0,0,0,.08);padding-top:2rem;}
+body.dark .hero-stats{border-color:rgba(255,255,255,.08);}
+.stat-num{font-family:'M PLUS Rounded 1c',serif;font-size:2.8rem;font-weight:900;color:#1c1816;line-height:1;}
+body.dark .stat-num{color:#fff;}
+.stat-plus{color:var(--gold);}
+.stat-lbl{font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9a8f87;margin-top:4px;display:block;}
+.hero-img-side{position:relative;display:flex;justify-content:center;}
+
+.hero-img-frame {
+  position: relative;
+  width: 100%;
+  max-width: 640px; 
+  aspect-ratio: 4/3;
+  margin-top: -40px; 
+}
+.hero-img-dashed{position:absolute;inset:-20px;border:2px dashed rgba(196,154,69,.35);border-radius:36px;transform:rotate(-3deg);}
+.hero-img-main{width:100%;height:100%;border-radius:28px;overflow:hidden;border:1px solid rgba(0,0,0,.06);box-shadow:0 30px 80px rgba(40,30,20,.12);background:#d0cac2;}
+.hero-img-main img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease;}
+.hero-img-main:hover img{transform:scale(1.04);}
+.hero-badge{position:absolute;bottom:-20px;left:-30px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-radius:18px;padding:14px 20px;border:1px solid rgba(0,0,0,.07);box-shadow:0 12px 36px rgba(0,0,0,.1);display:flex;align-items:center;gap:12px;}
+body.dark .hero-badge{background:rgba(19,17,16,.9);border-color:rgba(255,255,255,.08);}
+.hero-badge-dot{width:10px;height:10px;background:var(--terracotta);border-radius:50%;animation:pulse 2s infinite;}
+.hero-badge-label{font-size:.55rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9a8f87;}
+.hero-badge-val{font-size:.75rem;font-weight:800;color:#1c1816;letter-spacing:.05em;text-transform:uppercase;}
+body.dark .hero-badge-val{color:#fff;}
+.blob{position:absolute;border-radius:50%;filter:blur(100px);pointer-events:none;animation:blobfloat 16s ease-in-out infinite;}
+@keyframes blobfloat{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-28px) scale(1.07);}}
+.blob1{width:600px;height:600px;background:rgba(196,154,69,.08);top:-10%;left:-20%;animation-delay:0s;}
+.blob2{width:700px;height:700px;background:rgba(166,75,42,.05);top:40%;right:-15%;animation-delay:4s;animation-duration:20s;}
+.blob3{width:450px;height:450px;background:rgba(226,179,109,.1);bottom:0;left:5%;animation-delay:2s;animation-duration:18s;}
+
+/* SHARED */
+.section-label{font-size:.6rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--terracotta);margin-bottom:10px;display:block;}
+body.dark .section-label{color:var(--gold);}
+.section-h{font-family:'M PLUS Rounded 1c',serif;font-size:clamp(2rem,4vw,3.2rem);font-weight:900;color:#1c1816;line-height:1.15;}
+body.dark .section-h{color:#fff;}
+.section-bar{width:48px;height:3px;background:var(--gold);margin-top:16px;border-radius:2px;}
+.container{max-width:1280px;margin:0 auto;padding:0 1.5rem;}
+.text-muted{color:#6b5f57;}
+body.dark .text-muted{color:#9a8f87;}
+.text-sm{font-size:.85rem;}
+.leading-relaxed{line-height:1.75;}
+.text-justify{text-align:justify;}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s;}
+.reveal.in{opacity:1;transform:translateY(0);}
+
+/* ABOUT */
+#about{background:#fff;padding:6rem 0;border-top:1px solid rgba(0,0,0,.06);}
+body.dark #about{background:#1a1613;border-color:rgba(255,255,255,.05);}
+.about-grid{display:grid;grid-template-columns:1fr;gap:4rem;align-items:start;}
+@media(min-width:1024px){.about-grid{grid-template-columns:4fr 8fr;}}
+.about-sticky{position:sticky;top:120px;}
+.story-block{border-left:2px solid rgba(0,0,0,.08);padding-left:2rem;position:relative;}
+body.dark .story-block{border-color:rgba(255,255,255,.1);}
+.story-block::before{content:'';position:absolute;left:-2px;top:0;width:2px;height:0;background:var(--gold);transition:height .5s;}
+.story-block:hover::before{height:100%;}
+.vision-grid{display:grid;grid-template-columns:1fr;gap:1.5rem;}
+@media(min-width:640px){.vision-grid{grid-template-columns:1fr 1fr;}}
+.vision-card{background:var(--cream);border:1px solid rgba(0,0,0,.07);border-radius:20px;padding:2rem;transition:all .3s;}
+body.dark .vision-card{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.06);}
+.vision-card:hover{border-color:rgba(196,154,69,.4);}
+.vision-dot{width:8px;height:8px;background:var(--terracotta);border-radius:50%;display:inline-block;margin-right:8px;}
+body.dark .vision-dot{background:var(--gold);}
+
+/* IMPACT */
+#impact{padding:6rem 0;background:var(--cream);}
+body.dark #impact{background:#131110;}
+.impact-header{text-align:center;margin-bottom:4rem;}
+.impact-tabs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:3rem;}
+.imp-tab{padding:8px 20px;border-radius:999px;border:1px solid rgba(0,0,0,.1);font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:all .25s;background:transparent;color:#6b5f57;}
+body.dark .imp-tab{border-color:rgba(255,255,255,.1);color:#9a8f87;}
+.imp-tab.active,.imp-tab:hover{background:var(--terracotta);color:#fff;border-color:var(--terracotta);}
+.impact-stage{position:relative;height:500px;margin:0 auto;max-width:1000px;overflow:hidden;}
+.impact-card-3d{position:absolute;left:50%;top:50%;width:350px;height:440px;transform-origin:center center;transition:all .7s cubic-bezier(.2,.8,.2,1);cursor:pointer;}
+.impact-card-inner{width:100%;height:100%;background:#fff;border-radius:24px;border:1px solid rgba(0,0,0,.07);overflow:hidden;box-shadow:0 16px 50px rgba(0,0,0,.1);}
+body.dark .impact-card-inner{background:#1a1613;border-color:rgba(255,255,255,.08);}
+.impact-card-img{width:100%;height:72%;object-fit:cover;display:block;background:#d0cac2;}
+.impact-card-foot{padding:14px 16px;}
+.impact-card-cat{font-size:.55rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--terracotta);}
+body.dark .impact-card-cat{color:var(--gold);}
+.impact-card-title{font-family:'M PLUS Rounded 1c',serif;font-size:.9rem;color:#1c1816;margin-top:4px;line-height:1.3;}
+body.dark .impact-card-title{color:#e5ddd5;}
+.impact-nav{display:flex;justify-content:center;gap:16px;margin-top:2.5rem;align-items:center;}
+.impact-nav-btn{width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(0,0,0,.12);background:transparent;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all .25s;color:#1c1816;}
+body.dark .impact-nav-btn{border-color:rgba(255,255,255,.15);color:#fff;}
+.impact-nav-btn:hover{background:var(--terracotta);color:#fff;border-color:var(--terracotta);}
+.impact-dots{display:flex;gap:8px;align-items:center;}
+.impact-dot{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.15);cursor:pointer;transition:all .25s;}
+body.dark .impact-dot{background:rgba(255,255,255,.2);}
+.impact-dot.active{background:var(--terracotta);width:24px;border-radius:4px;}
+
+/* ALUMNI SCROLL */
+#alumni-success{padding:6rem 0;background:#fff;overflow:hidden;}
+body.dark #alumni-success{background:#1a1613;}
+.alumni-scroll-track{display:flex;gap:2rem;padding:1.5rem 0;cursor:grab;user-select:none;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;}
+.alumni-scroll-track::-webkit-scrollbar{display:none;}
+.alumni-scroll-track:active{cursor:grabbing;}
+.alumni-card{flex:0 0 260px;display:flex;flex-direction:column;}
+.alumni-avatar{width:100%;aspect-ratio:1;border-radius:24px;overflow:hidden;background:#d0cac2;border:1px solid rgba(0,0,0,.07);margin-bottom:1rem;display:flex;align-items:center;justify-content:center;}
+.alumni-avatar img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+.alumni-card:hover .alumni-avatar img{transform:scale(1.05);}
+.alumni-name{font-family:'M PLUS Rounded 1c',serif;font-size:1.2rem;color:#1c1816;transition:color .3s;}
+body.dark .alumni-name{color:#e5ddd5;}
+.alumni-card:hover .alumni-name{color:var(--terracotta);}
+.alumni-role{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9a8f87;margin:.25rem 0 .75rem;}
+.alumni-desc{font-size:.8rem;line-height:1.65;color:#6b5f57;}
+body.dark .alumni-desc{color:#9a8f87;}
+
+/* ALUMNI LETTER */
+#alumni{padding:6rem 0;background:var(--cream);}
+body.dark #alumni{background:#131110;}
+.alumni-grid{display:grid;grid-template-columns:1fr;gap:3rem;}
+@media(min-width:1024px){.alumni-grid{grid-template-columns:4fr 8fr;}}
+.alumni-panel{background:#fff;border:1px solid rgba(0,0,0,.07);border-radius:28px;padding:2rem;box-shadow:0 4px 20px rgba(0,0,0,.04);}
+body.dark .alumni-panel{background:#1a1613;border-color:rgba(255,255,255,.06);}
+.alumni-letter{background:rgba(255,255,255,.7);backdrop-filter:blur(8px);border:1px solid rgba(0,0,0,.07);border-radius:28px;padding:3rem;position:relative;box-shadow:0 4px 20px rgba(0,0,0,.04);}
+body.dark .alumni-letter{background:rgba(26,22,19,.7);border-color:rgba(255,255,255,.06);}
+.letter-quote{position:absolute;top:1rem;right:1.5rem;font-family:'M PLUS Rounded 1c',serif;font-size:8rem;color:rgba(0,0,0,.05);pointer-events:none;line-height:1;}
+body.dark .letter-quote{color:rgba(255,255,255,.04);}
+.letter-item{padding:1.25rem;border-radius:14px;background:var(--cream);border-left:3px solid var(--terracotta);}
+body.dark .letter-item{background:rgba(0,0,0,.3);border-color:var(--gold);}
+.letter-item-title{font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--terracotta);display:block;margin-bottom:.4rem;}
+body.dark .letter-item-title{color:var(--gold);}
+
+/* SUNDAY */
+#sunday{padding:6rem 0;background:#fff;}
+body.dark #sunday{background:#1a1613;}
+.swiper-slide{width:auto;}
+.lab-card{background:var(--cream);border:1px solid rgba(0,0,0,.07);border-radius:28px;padding:1rem;width:300px;}
+body.dark .lab-card{background:#131110;border-color:rgba(255,255,255,.06);}
+.lab-img{width:100%;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#d0cac2;margin-bottom:1rem;}
+.lab-img img{width:100%;height:100%;object-fit:cover;}
+.lab-num{font-size:.6rem;font-weight:800;letter-spacing:.12em;color:var(--gold);}
+.lab-title{font-family:'M PLUS Rounded 1c',serif;font-size:1rem;color:#1c1816;margin-top:4px;}
+body.dark .lab-title{color:#e5ddd5;}
+
+
+/* CONTACT */
+#contact{background:#1c1816;color:#a8998e;padding:5rem 0;}
+.contact-grid{display:grid;grid-template-columns:1fr;gap:3rem;}
+@media(min-width:768px){.contact-grid{grid-template-columns:repeat(3,1fr);}}
+.contact-link{color:#fff;text-decoration:none;transition:color .2s;}
+.contact-link:hover{color:var(--gold);}
+
+/* CHATBOT */
+.bot-fab{position:fixed;right:22px;bottom:22px;z-index:9999;}
+.bot-btn{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--terracotta),var(--gold));display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 36px rgba(166,75,42,.35);border:none;animation:fabpop .5s .7s both cubic-bezier(.2,.9,.2,1);}
+@keyframes fabpop{from{transform:scale(0);}to{transform:scale(1);}}
+.bot-window{position:absolute;bottom:76px;right:0;width:340px;max-width:90vw;background:#fff;border-radius:20px;border:1px solid rgba(0,0,0,.07);box-shadow:0 30px 80px rgba(0,0,0,.18);overflow:hidden;flex-direction:column;display:none;}
+.bot-window.open{display:flex;}
+body.dark .bot-window{background:#1a1613;border-color:rgba(255,255,255,.08);}
+.bot-head{background:linear-gradient(90deg,var(--terracotta),var(--gold));padding:14px 16px;display:flex;align-items:center;justify-content:space-between;color:#fff;}
+.bot-msgs{flex:1;padding:14px;overflow-y:auto;max-height:280px;display:flex;flex-direction:column;gap:10px;}
+.bot-msg{max-width:80%;padding:10px 13px;border-radius:14px;font-size:.8rem;line-height:1.45;font-weight:700;}
+.bot-msg.bot{align-self:flex-start;background:rgba(196,154,69,.1);color:#1c1816;}
+body.dark .bot-msg.bot{background:rgba(255,255,255,.08);color:#e5ddd5;}
+.bot-msg.user{align-self:flex-end;background:var(--terracotta);color:#fff;}
+.bot-foot{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(0,0,0,.06);}
+body.dark .bot-foot{border-color:rgba(255,255,255,.06);}
+.bot-input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,.08);font-size:.8rem;font-weight:700;background:transparent;color:inherit;outline:none;}
+body.dark .bot-input{border-color:rgba(255,255,255,.1);color:#e5ddd5;}
+.bot-send{background:var(--terracotta);color:#fff;border:none;padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:800;font-size:.8rem;}
+</style>
+</head>
+<body id="rootBody">
+
+<div id="c-ring"></div>
+<div id="c-dot"></div>
+
+<!-- Ambient blobs -->
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+
+<!-- NAVBAR -->
+<div id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">Shanthimalai Skill Development Program</a>
+    <nav class="nav-links">
+      <a href="#hero">Home</a>
+      <a href="#about">About Us</a>
+      <a href="#impact">Impact</a>
+      <a href="#alumni-success">Alumni Success</a>
+      <a href="#contact">Contact Us</a>
+    </nav>
+    <div class="nav-cta">
+      <button id="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">🌙</button>
+      <a href="https://calendar.google.com/calendar/embed?src=4aaf565bdd6c11c6bdca13464d59301da47043fed889e82271b56de9ae669ca1%40group.calendar.google.com&ctz=Asia%2FKolkata" target="_blank" rel="noopener noreferrer" class="btn-primary">Event Calendar</a>
+      <button class="mob-menu-btn" id="mobMenuBtn" aria-label="Menu">☰</button>
+    </div>
+  </div>
+</div>
+<div class="mob-nav" id="mobNav">
+  <a href="#hero" onclick="closeMobNav()">Home</a>
+  <a href="#about" onclick="closeMobNav()">About Us</a>
+  <a href="#impact" onclick="closeMobNav()">Impact</a>
+  <a href="#alumni-Association" onclick="closeMobNav()">Alumni Success</a>
+  <a href="#contact" onclick="closeMobNav()">Contact Us</a>
+</div>
+
+<!-- ===== HERO ===== -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="pulse-dot"></span>
+        <span>The Regional Empowerment Model &middot; Tiruvannamalai</span>
+      </div>
+      <h1 class="hero-h1">
+        Elevating<br>
+        <span class="accent">Rural Youth</span><br>
+        Through Rigorous Labs
+      </h1>
+      <p class="hero-sub">
+        The Shanthimalai Skill Development Programme bridges the critical transition gap, equipping high school and fresh college graduates with advanced technical competencies and corporate frameworks.
+      </p>
+      <div class="hero-btns">
+        <a href="mailto:smtssdp@gmail.com?subject=Sponsor%20a%20Child%20%E2%80%93%20SSDP" class="btn-sponsor">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z"/></svg>
+          Sponsor a Child
+        </a>
+        <a href="https://docs.google.com/forms/d/e/1FAIpQLScRP0K-kXzuTAqZRtCNOa5g8X-8sZ5TpI7ix6xFaWCnTGsLfg/viewform" target="_blank" rel="noopener" class="btn-apply">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          Apply for Sponsorship
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">50<span class="stat-plus">+</span></div>
+          <span class="stat-lbl">Alumni Placed</span>
+        </div>
+        <div>
+          <div class="stat-num">150<span class="stat-plus">+</span></div>
+          <span class="stat-lbl">Sponsored</span>
+        </div>
+        <div>
+          <div class="stat-num">10<span class="stat-plus">+</span></div>
+          <span class="stat-lbl">Skill Disciplines</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-img-side">
+  <div class="hero-img-frame">
+    <div class="hero-img-dashed"></div>
+    
+    <div class="hero-img-main swiper sundaySwiper">
+      <div class="swiper-wrapper">
+        <div class="swiper-slide w-full h-full">
+          <img src="images/hero1.JPG" alt="SSDP Sunday Lab" class="w-full h-full object-cover"/>
+        </div>
+        <div class="swiper-slide w-full h-full">
+          <img src="images/orientation.JPG" alt="Computer Lab" class="w-full h-full object-cover"/>
+        </div>
+        <div class="swiper-slide w-full h-full">
+          <img src="images/cheque.JPG" alt="Group Discussion" class="w-full h-full object-cover"/>
+        </div>
+        <div class="swiper-slide w-full h-full">
+          <img src="images/sundayclass6.JPG" alt="Systems Architecture" class="w-full h-full object-cover"/>
+        </div>
+      </div>
+      <div class="swiper-pagination"></div>
+    </div>
+    <div class="hero-badge" style="z-index: 10;">
+      <div class="hero-badge-dot"></div>
+      <div>
+        <div class="hero-badge-label">SSDP Infrastructure</div>
+        <div class="hero-badge-val">Tiruvannamalai Foothills</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-sticky">
+        <span class="section-label">Foundational Strategy</span>
+        <h2 class="section-h">About<br>The Program</h2>
+        <div class="section-bar"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:3.5rem;">
+        <div class="story-block reveal">
+          <h3 class="serif" style="font-size:1.75rem;color:#1c1816;margin-bottom:1rem;">Our Story</h3>
+          <p class="text-sm text-muted leading-relaxed text-justify" style="margin-bottom:1rem;">At Shanthimalai, we believe that education must prepare youth for life, not just examinations. For years, our foundations have supported children through school, cultivating growth rooted in joy, individuality, and self-reliance. However, as high school graduation ends, a critical transition gap emerges.</p>
+          <p class="text-sm text-muted leading-relaxed text-justify">To bridge this vital gap, the Shanthimalai Skill Development Program (SSDP) was established under the Shanthimalai Trust. Functioning as an intentional after-school and intensive weekend platform at the foothills of Tiruvannamalai, SSDP walks hand-in-hand with students as they navigate higher education and adulthood.</p>
+        </div>
+        <div class="vision-grid reveal">
+          <div class="vision-card">
+            <h4 class="serif" style="font-size:1.3rem;color:#1c1816;margin-bottom:.75rem;display:flex;align-items:center;gap:8px;"><span class="vision-dot"></span>The Vision</h4>
+            <p class="text-sm text-muted leading-relaxed">To build a world-class regional empowerment ecosystem at the foothills of Tiruvannamalai where every graduate transforms into an independent adult, verified by robust corporate placement metrics.</p>
+          </div>
+          <div class="vision-card">
+            <h4 class="serif" style="font-size:1.3rem;color:#1c1816;margin-bottom:.75rem;display:flex;align-items:center;gap:8px;"><span class="vision-dot"></span>The Mission</h4>
+            <p class="text-sm text-muted leading-relaxed">To structurally clear transition obstacles for local rural youth by delivering rigorous, continuous Sunday laboratory workshops in modern design technologies, linguistics, and performance frameworks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== IMPACT 3D CAROUSEL ===== -->
+<section id="impact">
+  <div class="container">
+    <div class="impact-header reveal">
+      <span class="section-label">Community Impact</span>
+      <h2 class="section-h">Changing Lives, Every Year</h2>
+      <div class="section-bar" style="margin:1rem auto 0;"></div>
+      <p class="text-sm text-muted" style="margin-top:1rem;max-width:520px;margin-left:auto;margin-right:auto;">From cheque disbursement ceremonies to Sunday workshops — a living archive of transformation, 2022–2025.</p>
+    </div>
+    <div class="impact-tabs">
+      <button class="imp-tab active" data-cat="all">All Events</button>
+      <button class="imp-tab" data-cat="cheque">Cheque Disbursement</button>
+      <button class="imp-tab" data-cat="career">Career Guidance</button>
+      <button class="imp-tab" data-cat="sunday">Sunday Workshops</button>
+      <button class="imp-tab" data-cat="special">Special Events</button>
+    </div>
+    <div class="impact-stage" id="impactStage"></div>
+    <div class="impact-nav">
+      <button class="impact-nav-btn" id="impPrev" aria-label="Previous">&#8592;</button>
+      <div class="impact-dots" id="impDots"></div>
+      <button class="impact-nav-btn" id="impNext" aria-label="Next">&#8594;</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ALUMNI SUCCESS ===== -->
+<section id="alumni-success">
+  <div class="container" style="margin-bottom:2.5rem;">
+    <span class="section-label">Alumni Association</span>
+    <h2 class="section-h reveal">Redefining Industries</h2>
+    <div class="section-bar" style="margin-top:1rem;"></div>
+    <p class="text-sm text-muted" style="margin-top:.75rem;">&#8592; Explore Our Network &#8594;</p>
+  </div>
+  <div style="padding:0 1.5rem;">
+    <div class="alumni-scroll-track" id="alumniTrack">
+      <div class="alumni-card">
+        <div class="alumni-avatar"><img src="images/alumni-profile-1.png" alt="Mia Reynolds" onerror="this.style.opacity='0'"/></div>
+        <div class="alumni-name">Mia Reynolds</div>
+        <div class="alumni-role">Digital Illustrator &amp; Storyteller</div>
+        <p class="alumni-desc">Renowned for captivating visual storytelling, Mia blends digital techniques with traditional artistry to create globally acclaimed work.</p>
+      </div>
+      <div class="alumni-card">
+        <div class="alumni-avatar"><img src="images/alumni-profile-2.png" alt="Taylor Mitchell" onerror="this.style.opacity='0'"/></div>
+        <div class="alumni-name">Taylor Mitchell</div>
+        <div class="alumni-role">Creative Director, ColorCanvas</div>
+        <p class="alumni-desc">A visionary Creative Director whose keen eye for brand aesthetics has driven global campaigns across multiple verticals.</p>
+      </div>
+      <div class="alumni-card">
+        <div class="alumni-avatar"><img src="images/alumni-profile-3.png" alt="Olivia Harper" onerror="this.style.opacity='0'"/></div>
+        <div class="alumni-name">Olivia Harper</div>
+        <div class="alumni-role">Principal Designer, CreativEdge</div>
+        <p class="alumni-desc">Merges functional interfaces with layout aesthetics. Olivia actively shapes visualization standards at her studio.</p>
+      </div>
+      <div class="alumni-card">
+        <div class="alumni-avatar" style="background:rgba(196,154,69,.15);"><span style="font-family:'M PLUS Rounded 1c',serif;font-size:2.5rem;color:var(--gold);font-weight:900;">AR</span></div>
+        <div class="alumni-name">Arjun Rajan</div>
+        <div class="alumni-role">Software Engineer, TCS</div>
+        <p class="alumni-desc">From SSDP's Sunday algorithm labs to a full-stack engineering role. Arjun now mentors current SSDP students every semester.</p>
+      </div>
+      <div class="alumni-card">
+        <div class="alumni-avatar" style="background:rgba(166,75,42,.1);"><span style="font-family:'M PLUS Rounded 1c',serif;font-size:2.5rem;color:var(--terracotta);font-weight:900;">PK</span></div>
+        <div class="alumni-name">Priya Krishnan</div>
+        <div class="alumni-role">HR Business Partner, Infosys</div>
+        <p class="alumni-desc">SSDP's behavioral resilience labs gave Priya the confidence to navigate corporate culture. She now leads campus hiring programs.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ALUMNI LETTER ===== -->
+<section id="alumni">
+  <div class="container">
+    <div class="alumni-grid">
+      <div>
+        <span class="section-label">Alumni Relations Hub</span>
+        <h2 class="section-h reveal">Stay Connected</h2>
+        <div class="section-bar"></div>
+        <div style="margin-top:2rem;" class="alumni-panel">
+          <span style="font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9a8f87;display:block;margin-bottom:1.25rem;">Quick Actions</span>
+          <a href="https://wa.me/919176117419" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;padding:14px;background:#1c1816;color:#fff;border-radius:14px;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;margin-bottom:1rem;transition:background .2s;" onmouseover="this.style.background='#FD8800'" onmouseout="this.style.background='#1c1816'">Direct Message</a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;background:#0077b5;color:#fff;border-radius:14px;font-size:.65rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .2s;" onmouseover="this.style.background='#1c1816'" onmouseout="this.style.background='#0077b5'">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+            Alumni LinkedIn Gateway
+          </a>
+        <!-- NEW SHANTHIMALAI LOGO INSERTION -->
+    <div style="margin-top: 2rem; border-top: 1px solid rgba(0,0,0,.06); padding-top: 1.5rem; display: flex; justify-content: center; align-items: center;">
+      <img src="images/logo.png" alt="Shanthimalai Trust Logo" style="max-height: 90px; width: auto; filter: grayscale(10%) contrast(95%); mix-blend-mode: multiply;" onerror="this.src='images/computerr.png'; this.style.mixBlendMode='normal';"/>
+    </div>
+        </div>
+      </div>
+      <div class="alumni-letter reveal">
+        <div class="letter-quote">"</div>
+        <p class="serif" style="font-size:1.4rem;color:#1c1816;margin-bottom:1.25rem;">Dear SSDP Alumni,</p>
+        <p class="text-sm text-muted leading-relaxed" style="margin-bottom:1rem;">Heartiest greetings from the Shanthimalai Skill Development Program. I can feel the inherent bonding which we all share towards our own institute. It gives me immense pleasure to invite you back to the campus to interact with our current students and faculty members.</p>
+        <p class="text-sm text-muted leading-relaxed" style="margin-bottom:1.5rem;">The SSDP Alumni Cell has been actively functioning at the institute. The primary aim of this cell is to maintain a lifelong relationship between the programme and its graduates by sharing ongoing development, transformations, and growth of our community.</p>
+        <div style="display:flex;flex-direction:column;gap:1rem;margin:1.5rem 0;">
+          <div class="letter-item">
+            <span class="letter-item-title">1. Stay Connected</span>
+            <p class="text-sm text-muted">Keep us updated on your professional and academic achievements. Register as an active member of our Alumni Association and regularly check in.</p>
+          </div>
+          <div class="letter-item">
+            <span class="letter-item-title">2. Take Part</span>
+            <p class="text-sm text-muted">Sign up for our upcoming interactive events and specialized alumni groups. Return to help final-year students with their project labs.</p>
+          </div>
+          <div class="letter-item">
+            <span class="letter-item-title">3. Volunteer</span>
+            <p class="text-sm text-muted">Help coordinate a weekend lab or offer current SSDP students corporate internship opportunities.</p>
+          </div>
+        </div>
+        <p class="text-sm text-muted" style="margin-bottom:1.5rem;">Contact us directly at <a href="mailto:smtssdp@gmail.com" style="color:var(--gold);font-weight:800;">smtssdp@gmail.com</a>.</p>
+        <div id="sudha-sig" style="padding-top:1.5rem;border-top:1px solid rgba(0,0,0,.07);">
+          <span style="font-size:.55rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#9a8f87;display:block;margin-bottom:.5rem;">Warmest Professional Regards</span>
+          <p class="serif" style="font-size:1.3rem;color:#1c1816;">Dr. T. S. Sudha</p>
+          <p class="text-sm text-muted">Senior School Project Head, SSDP</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SUNDAY CLASSES ===== -->
+<section id="sunday">
+  <div class="container" style="margin-bottom:2.5rem;">
+    <span class="section-label">Lived Experiences</span>
+    <h2 class="section-h reveal">Glimpse of Sunday Labs</h2>
+    <div class="section-bar" style="margin-top:1rem;"></div>
+    <p class="text-sm text-muted" style="margin-top:.5rem;">Swipe or drag to explore</p>
+  </div>
+  <div style="background:rgba(0,0,0,.02);border-top:1px solid rgba(0,0,0,.06);border-bottom:1px solid rgba(0,0,0,.06);padding:1.5rem 0;">
+    <div class="swiper sundaySwiper" style="width:100%;padding:1rem 0;">
+      <div class="swiper-wrapper" style="padding:0 1rem;">
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/computerr.png" alt="Lab 1" onerror="this.style.opacity='0'"/></div><div class="lab-num">01</div><div class="lab-title">Computer Lab Architecture</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/sundayclasss7.JPG" alt="Lab 2" onerror="this.style.opacity='0'"/></div><div class="lab-num">02</div><div class="lab-title">Group Discussion Spectrum</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/speaking.JPG" alt="Lab 3" onerror="this.style.opacity='0'"/></div><div class="lab-num">03</div><div class="lab-title">Creative Self Expression</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/sundayclass9.JPG" alt="Lab 4" onerror="this.style.opacity='0'"/></div><div class="lab-num">04</div><div class="lab-title">Spoken English Fluency</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/computer.png" alt="Lab 5" onerror="this.style.opacity='0'"/></div><div class="lab-num">05</div><div class="lab-title">Algorithmic Logic Tracks</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/sundayclass3.JPG" alt="Lab 6" onerror="this.style.opacity='0'"/></div><div class="lab-num">06</div><div class="lab-title">Behavioral Resilience</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/sundayclass15.JPG" alt="Lab 7" onerror="this.style.opacity='0'"/></div><div class="lab-num">07</div><div class="lab-title">Active listening and speaking</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/sundayclass11.JPG" alt="Lab 8" onerror="this.style.opacity='0'"/></div><div class="lab-num">08</div><div class="lab-title">Corporate Diction Matrix</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/sundayclass12.JPG" alt="Lab 9" onerror="this.style.opacity='0'"/></div><div class="lab-num">09</div><div class="lab-title">Systems Architecture</div></div></div>
+        <div class="swiper-slide"><div class="lab-card"><div class="lab-img"><img src="images/listeneing.png" alt="Lab 10" onerror="this.style.opacity='0'"/></div><div class="lab-num">10</div><div class="lab-title">Onboarding Roadmaps</div></div></div>
+      </div>
+      <div class="swiper-pagination" style="margin-top:1.5rem;"></div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ===== FOOTER / CONTACT ===== -->
+<footer id="contact">
+  <div class="container">
+    <div style="border-bottom:1px solid rgba(255,255,255,.06);padding-bottom:3rem;margin-bottom:3rem;">
+      <h2 class="serif" style="font-size:clamp(2.5rem,5vw,4.5rem);color:#fff;line-height:1.1;margin-bottom:1.5rem;">Ready to make<br><span style="color:var(--gold);">a difference?</span></h2>
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;">
+        <a href="mailto:smtssdp@gmail.com?subject=Sponsor%20a%20Child" class="btn-sponsor">Sponsor a Child</a>
+        <a href="https://wa.me/919176117419" target="_blank" rel="noopener noreferrer" style="background:transparent;color:#e5ddd5;border:2px solid rgba(255,255,255,.25);font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:12px 28px;border-radius:14px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .3s;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='rgba(255,255,255,.25)';this.style.color='#e5ddd5'">Whatsapp Us</a>
+      </div>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <p class="serif" style="font-size:1.4rem;color:#fff;margin-bottom:.75rem;">SSDP Program</p>
+        <p style="font-size:.8rem;line-height:1.7;max-width:280px;color:#7a6e68;">Establishing technology capabilities for regional rural youth via continuous weekend laboratory modules at the foothills of Tiruvannamalai.</p>
+      </div>
+      <div>
+        <p style="font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;margin-bottom:1rem;">Navigation</p>
+        <div style="display:flex;flex-direction:column;gap:.6rem;font-size:.8rem;">
+          <a href="#about" class="contact-link">About the Program</a>
+          <a href="#impact" class="contact-link">Impact Gallery</a>
+          <a href="#sunday" class="contact-link">Sunday Lab Curr`iculums</a>
+          <a href="#alumni" class="contact-link">Alumni Coordination</a>
+        </div>
+      </div>
+      <div>
+  <p style="font-size:.6rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;margin-bottom:1rem;">Contact</p>
+  
+  <p style="font-size:1.1rem;margin-bottom:.5rem;"> 
+    <a href="mailto:smtssdp@gmail.com" class="contact-link" style="color:var(--gold); text-decoration: none;">smtssdp@gmail.com</a>
+  </p>
+  
+  <p style="font-size:.7rem;color:#7a6e68;margin-top:2rem;">&copy; 2026 Shanthimalai Trust. made with ❤️</p>
+</div>
+    </div>
+  </div>
+</footer>
+
+<!-- CHATBOT -->
+<div class="bot-fab" id="botFab">
+  <div class="bot-window" id="botWindow">
+    <div class="bot-head">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:900;font-family:'M PLUS Rounded 1c',serif;font-size:1.1rem;">N</div>
+        <div><div style="font-weight:800;line-height:1.1;font-size:.9rem;">Nemo</div><div style="font-size:.7rem;opacity:.85;">SSDP Assistant</div></div>
+      </div>
+      <button onclick="toggleBot()" style="background:transparent;border:none;color:#fff;font-weight:800;font-size:1rem;cursor:pointer;">&#10005;</button>
+    </div>
+    <div class="bot-msgs" id="botMsgs">
+      <div class="bot-msg bot">Hello — I'm Nemo. Ask me about Sunday classes, alumni, or applications., or how to apply for sponsorship.</div>
+    </div>
+    <div class="bot-foot">
+      <input class="bot-input" id="botInput" placeholder="Ask Nemo..." autocomplete="off"/>
+      <button class="bot-send" onclick="botSend()">Send</button>
+    </div>
+  </div>
+  <button class="bot-btn" onclick="toggleBot()" aria-label="Open Nemo chat">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2C6.48 2 2 5.92 2 10c0 2.07 1.07 3.97 2.84 5.34L4 22l6.09-2.32C11.33 19.8 11.66 19.82 12 19.82c5.52 0 10-3.92 10-8.82S17.52 2 12 2z" fill="#fff"/></svg>
+  </button>
+</div>
+
+<script>
+/* THEME */
+function toggleTheme(){
+  const dark=document.getElementById('rootBody').classList.toggle('dark');
+  document.getElementById('theme-btn').textContent=dark?'☀':'🌙';
+}
+
+/* MOB NAV */
+document.getElementById('mobMenuBtn').addEventListener('click',()=>document.getElementById('mobNav').classList.toggle('open'));
+function closeMobNav(){document.getElementById('mobNav').classList.remove('open');}
+
+
+
+/* CUSTOM CURSOR */
+(function(){
+  if('ontouchstart' in window)return;
+  const dot=document.getElementById('c-dot'),ring=document.getElementById('c-ring');
+  dot.style.display='block';ring.style.display='block';
+  let mx=200,my=200,rx=200,ry=200;
+  window.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+  (function loop(){rx+=(mx-rx)*.15;ry+=(my-ry)*.15;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{ring.style.transform='translate(-50%,-50%) scale(1.6)';ring.style.borderColor='rgba(166,75,42,.4)';});
+    el.addEventListener('mouseleave',()=>{ring.style.transform='translate(-50%,-50%) scale(1)';ring.style.borderColor='rgba(166,75,42,.25)';});
+  });
+})();
+
+/* SWIPER */
+(function(){
+  if(!window.Swiper)return;
+  new Swiper('.sundaySwiper',{
+    loop:true,centeredSlides:true,slidesPerView:'auto',
+    effect:'coverflow',coverflowEffect:{rotate:16,stretch:0,depth:120,modifier:1,slideShadows:false},
+    grabCursor:true,pagination:{el:'.swiper-pagination',clickable:true},
+    autoplay:{delay:3000,disableOnInteraction:false},speed:800
+  });
+})();
+
+/* IMPACT 3D CAROUSEL */
+(function(){
+  const cards=[
+    {cat:'cheque',year:'2025',title:'Cheque Disbursement Ceremony',img:'images/cheque2024.JPG'},
+    {cat:'career',year:'2024',title:'Career Guidance Programme',img:'images/career_guidance2.JPG'},
+    {cat:'sunday',year:'2022',title:'10th Std Parents Guidance Meet',img:'images/10th_parents_guidance.JPG'},
+    {cat:'special',year:'2024',title:'Annual Community Gathering',img:'images/cheque.JPG'},
+    {cat:'cheque',year:'2025',title:'Scholarship Disbursement 2023',img:'images/chequee.JPG'},
+    {cat:'sunday',year:'2024',title:'Sunday Lab — Spoken English',img:'images/sundayclass14.jpeg'},
+    {cat:'career',year:'2023',title:'Corporate Readiness Session',img:'images/orientation.JPG'},
+    {cat:'cheque',year:'2025',title:'Cheque Disbursement 2025',img:'images/cheque2025.JPG'},
+    {cat:'sunday',year:'2024',title:'12th Std Parents Guidance Meet',img:'images/12th_parents_meeting.JPG'},
+    {cat:'special',year:'2010',title:'Enterprise Field Visit',img:'images/industrial_visit.png'},
+    {cat:'career',year:'2025',title:'Career Guidance program',img:'images/career_guidance2025.JPG'},
+    {cat:'cheque',year:'2025',title:'Cheque Disbursement 2025',img:'images/cheque.JPG'},
+    {cat:'sunday',year:'2025',title:'Advanced Algorithm Labs',img:'images/computer.png'},
+    {cat:'special',year:'2025',title:'Graduation Celebration 2025',img:'images/certificate.png'},
+  ];
+  let active=0,cat='all',filtered=cards.slice(),autoT;
+  const stage=document.getElementById('impactStage'),dotsEl=document.getElementById('impDots');
+
+  function getFiltered(){return cat==='all'?cards:cards.filter(c=>c.cat===cat);}
+
+  function render(){
+    filtered=getFiltered();
+    if(active>=filtered.length)active=0;
+    stage.innerHTML='';
+    dotsEl.innerHTML='';
+    filtered.forEach((card,i)=>{
+      const off=i-active;
+      if(Math.abs(off)>2)return;
+      const x=off*210,z=-Math.abs(off)*90,ry=off*-13,sc=1-Math.abs(off)*.14,op=1-Math.abs(off)*.3,zi=10-Math.abs(off);
+      const el=document.createElement('div');
+      el.className='impact-card-3d';
+      el.style.cssText=`left:50%;top:50%;transform:translate(calc(-50% + ${x}px),-50%) perspective(1100px) rotateY(${ry}deg) scale(${sc}) translateZ(${z}px);opacity:${op};z-index:${zi};`;
+      el.innerHTML=`<div class="impact-card-inner"><img class="impact-card-img" src="${card.img}" alt="${card.title}" onerror="this.style.background='linear-gradient(135deg,#e8dfd4,#c4b8ae)'"/><div class="impact-card-foot"><div class="impact-card-cat">${card.year} &middot; ${card.cat}</div><div class="impact-card-title">${card.title}</div></div></div>`;
+      el.onclick=()=>{active=i;render();};
+      stage.appendChild(el);
+      const d=document.createElement('div');
+      d.className='impact-dot'+(i===active?' active':'');
+      d.onclick=()=>{active=i;render();};
+      dotsEl.appendChild(d);
+    });
+  }
+
+  document.getElementById('impNext').onclick=()=>{filtered=getFiltered();active=(active+1)%filtered.length;render();};
+  document.getElementById('impPrev').onclick=()=>{filtered=getFiltered();active=(active-1+filtered.length)%filtered.length;render();};
+
+  document.querySelectorAll('.imp-tab').forEach(btn=>{
+    btn.onclick=()=>{
+      document.querySelectorAll('.imp-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      cat=btn.dataset.cat;active=0;render();
+    };
+  });
+
+  function startAuto(){autoT=setInterval(()=>{filtered=getFiltered();active=(active+1)%filtered.length;render();},3500);}
+  function stopAuto(){clearInterval(autoT);}
+  stage.addEventListener('mouseenter',stopAuto);
+  stage.addEventListener('mouseleave',startAuto);
+  startAuto();render();
+})();
+
+/* ALUMNI DRAG */
+(function(){
+  const t=document.getElementById('alumniTrack');
+  let down=false,sx,sl;
+  t.addEventListener('mousedown',e=>{down=true;sx=e.pageX-t.offsetLeft;sl=t.scrollLeft;});
+  document.addEventListener('mouseup',()=>down=false);
+  t.addEventListener('mousemove',e=>{if(!down)return;e.preventDefault();t.scrollLeft=sl-(e.pageX-t.offsetLeft-sx)*1.5;});
+})();
+
+
+/* CHATBOT */
+function toggleBot(){
+    document.getElementById('botWindow').classList.toggle('open');
+}
+
+// Bot knowledge base mapping keywords to responses
+const botResponses = {
+    about: "SSDP stands for Shanthimalai Skill Development Program. It is a dedicated skill-development and mentorship initiative designed to empower students through specialized weekend training and career guidance.",
+    eligibility: "The program focuses on ambitious students, scholars, and young professionals seeking advanced skill development. Anyone eligible for sponsorship can apply via the Google Form in our hero section.",
+    cost: "The training program is fully sponsored for selected candidates. Accepted students receive access to labs, workshops, and placement tracks at no personal cost.",
+    apply: 'Click "Apply for Sponsorship" in the hero section to access the Google Form, or email smtssdp@gmail.com directly.',
+    curriculum: "Our Sunday Labs cover 10 core disciplines including Computer Architecture, Spoken English, Algorithms, Behavioral Resilience, and Enterprise Interaction.",
+    schedule: "Sunday Labs are intensive training sessions conducted every single weekend, blending technical mastery with behavioral and communication skills.",
+    mentors: "Classes are led by industry professionals, expert educators, and our active Alumni Hub network under the guidance of Dr. T. S. Sudha.",
+    placement: "Yes, we offer a structured full placement track. Our Alumni Hub actively drives placements, conducts mock interviews, and connects students with corporate partners.",
+    internship: "Yes! Our Alumni Hub runs targeted internship programs to help scholars gain hands-on, real-world experience during their training.",
+    contact: "Primary contact: smtssdp@gmail.com. We handle partnerships, alumni management, and student applications through that inbox.",
+    impact: "Explore the Impact section above — it showcases cheque disbursement, career guidance, and Sunday workshops from 2022–2025 in our 3D gallery.",
+    alumni: "Alumni Hub is led by Dr. T. S. Sudha. Alumni mentor labs, run internships, and drive placements. Email smtssdp@gmail.com to connect."
+};
+
+function botSend(){
+    const inp = document.getElementById('botInput'), val = inp.value.trim();
+    if(!val) return;
+    
+    const msgs = document.getElementById('botMsgs');
+    const u = document.createElement('div');
+    u.className = 'bot-msg user';
+    u.textContent = val;
+    msgs.appendChild(u);
+    
+    inp.value = '';
+    msgs.scrollTop = msgs.scrollHeight;
+    
+    setTimeout(() => {
+        const b = document.createElement('div');
+        b.className = 'bot-msg bot';
+        const t = val.toLowerCase();
+        
+        // Keyword routing logic
+        if (/what is ssdp|stands for|meaning|program/i.test(t)) {
+            b.textContent = botResponses.about;
+        } else if (/who can|eligible|qualification|join/i.test(t)) {
+            b.textContent = botResponses.eligibility;
+        } else if (/cost|free|fees|pay|price/i.test(t)) {
+            b.textContent = botResponses.cost;
+        } else if (/apply|sponsorship|student|form/i.test(t)) {
+            b.textContent = botResponses.apply;
+        } else if (/discipline|subject|curriculum|teach|topic/i.test(t)) {
+            b.textContent = botResponses.curriculum;
+        } else if (/sunday|lab|class|when|weekend/i.test(t)) {
+            b.textContent = botResponses.schedule;
+        } else if (/teacher|mentor|faculty|who lead/i.test(t)) {
+            b.textContent = botResponses.mentors;
+        } else if (/job|placement|career|work/i.test(t)) {
+            b.textContent = botResponses.placement;
+        } else if (/intern/i.test(t)) {
+            b.textContent = botResponses.internship;
+        } else if (/alumni|sudha/i.test(t)) {
+            b.textContent = botResponses.alumni;
+        } else if (/contact|email|reach|phone/i.test(t)) {
+            b.textContent = botResponses.contact;
+        } else if (/impact|cheque|gallery|gallery|past/i.test(t)) {
+            b.textContent = botResponses.impact;
+        } else {
+            b.textContent = 'I can help with questions about Shanthimalai Skill Development Program (SSDP), Sunday labs, eligibility, or applications. Try those topics or email smtssdp@gmail.com!';
+        }
+        
+        msgs.appendChild(b);
+        msgs.scrollTop = msgs.scrollHeight;
+    }, 650);
+}
+
+document.getElementById('botInput').addEventListener('keydown', e => {
+    if(e.key === 'Enter') botSend();
+});
+
+
+/* SCROLL REVEALS */
+(function(){
+  const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');}),{threshold:.1});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+})();
+</script>
+</body>
+</html>
